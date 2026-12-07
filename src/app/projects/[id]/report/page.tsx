@@ -1,0 +1,18 @@
+import { Suspense } from "react";
+import { ReportView } from "@/components/ReportView";
+import { Loading } from "@/components/ui";
+
+type Params = Promise<{ id: string }>;
+
+async function Inner({ params }: { params: Params }) {
+  const { id } = await params;
+  return <ReportView id={id} />;
+}
+
+export default function Page({ params }: { params: Params }) {
+  return (
+    <Suspense fallback={<Loading />}>
+      <Inner params={params} />
+    </Suspense>
+  );
+}

@@ -1,36 +1,77 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Agentic AI Quality Review
 
-## Getting Started
+A web app that helps a **non-technical quality review team** audit agentic AI projects
+across the whole AI SDLC: run checklists, collect evidence, rate the project, and produce
+the report documents. It is built to handle **many projects at the same time**.
 
-First, run the development server:
+## What's inside
+
+| Area | What it does |
+|---|---|
+| **Dashboard** | All reviews in one place: due dates, overdue items, Red/Amber/Green rating, open critical findings, *Today's focus* queue, workload by reviewer, Portfolio PDF, backup export/import |
+| **New Review** | Create one project, or paste many at once (bulk intake, works with copy-paste from Excel). Templates pick the right phases |
+| **Checklist runner** | One screen per phase. Each check has *How to verify (no coding)*, *Evidence to collect*, a severity, Pass / Partial / Fail / N/A, and fields for notes, recommendation, owner and due date |
+| **Evidence request email** | Per project, a ready-to-send list of documents to request on Day 1 |
+| **Reports** | Word report (.docx), PDF report, PowerPoint summary deck (.pptx), and filled checklist PDFs |
+| **Learn Phases** | 18 phases explained in plain English: why it matters, what to ask for, questions, red flags, full checklist |
+| **Hands-on Labs** | 18 interactive exercises on realistic artifacts (charter, code, prompts, RAG logs, MCP inventory, agent traces, eval reports, pipelines, decks), each with scoring and explanations |
+| **PDF Checklists** | Blank, printable checklists for every phase, packs per project type, and a complete pack |
+| **Playbook** | The 8-step workflow, how to run many reviews at once, risk triage helper, severity guide, rating rules, how to write findings, and a reference folder structure |
+| **Glossary** | ~40 AI terms in everyday language |
+
+### The 18 phases (172 checks)
+
+Plan & Design: Planning & Requirements · Architecture · Design · Folder Structure · File Structure & Naming
+Build: Coding/Development · Prompt Library · RAG · MCP & Tools · AI Orchestration
+Verify & Operate: Guardrails/Security/Responsible AI · Testing · Evals · Observability · CI/CD · End-to-End Pipeline
+Communicate: Quality Documentation · Quality Review Presentation
+
+### Rating rules
+
+- Score = (Pass + ½ Partial) ÷ (Pass + Partial + Fail); N/A is excluded.
+- **Red**: any Critical check failed, or score < 60%. **Amber**: any Major check failed, any Critical check only Partial, or score < 80%. **Green**: otherwise.
+- The project rating is the worst phase rating. Red = NO-GO, Amber = CONDITIONAL GO, Green and complete = GO.
+
+## Running it
+
+Requires Node.js 20+.
 
 ```bash
-npm run dev
+npm install
+npm run dev        # development: http://localhost:3000
 # or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run build && npm start   # production
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+To give the team a URL, deploy to any Next.js host (e.g. Vercel, Azure Static Web Apps,
+or an internal server running `npm start`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Where data is stored
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Projects are saved in **each reviewer's browser** (localStorage). There is no server
+database and no login. Consequences:
 
-## Learn More
+- Use **Dashboard → Export backup** regularly and keep the file on the team drive.
+- To hand a project to a colleague, send them the backup file; they use **Import**.
+- Clearing browser data deletes the projects unless a backup exists.
 
-To learn more about Next.js, take a look at the following resources:
+## Changing the content
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+All checklist content lives in `src/data/`:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `phases-plan-design.ts`, `phases-build.ts`, `phases-verify.ts`, `phases-communicate.ts`: phases, checks, labs
+- `phases.ts`: project templates and the glossary
 
-## Deploy on Vercel
+Edit a check there and the app, the PDFs and the reports all update together.
+Keep check IDs stable once reviews are in progress, because saved answers are stored by ID.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Code map
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+src/app/            pages (dashboard, projects, learn, labs, checklists, playbook, glossary)
+src/components/     UI: Dashboard, PhaseRunner, ReportView, Lab, ProjectForm, Downloads…
+src/lib/scoring.ts  ratings, scores, findings
+src/lib/store.ts    browser storage
+src/lib/export-*.ts PDF / Word / PowerPoint generators (run in the browser)
+src/data/           all review content
+```
